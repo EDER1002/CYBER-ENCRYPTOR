@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cyber Encryptor</title>
+
+  <style>
+    /* === NAVIGATION MENU === */
+    .nav-menu {
+      background: linear-gradient(to bottom, #003366, #002244);
+      padding: 15px 0;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 15px rgba(0, 255, 0, 0.2);
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 20px;
+    }
+
+    .nav-logo {
+      color: #00ff00;
+      font-size: 24px;
+      font-weight: bold;
+      text-decoration: none;
+      text-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 20px;
+    }
+
+    .nav-links a {
+      color: #00ff00;
+      text-decoration: none;
+      padding: 8px 15px;
+      border-radius: 4px;
+      transition: all 0.3s ease;
+      font-size: 16px;
+    }
+
+    .nav-links a:hover {
+      background: rgba(0, 255, 0, 0.1);
+      box-shadow: 0 0 15px rgba(0, 255, 0, 0.3);
+      transform: translateY(-2px);
+    }
+
+    @media (max-width: 768px) {
+      .nav-container {
+        flex-direction: column;
+        text-align: center;
+      }
+      .nav-links {
+        margin-top: 15px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .nav-links a {
+        font-size: 14px;
+      }
+    }
+
+    /* === LOADER === */
+    #loader {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-color: #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      transition: opacity 0.8s ease;
+    }
+    .fadeOut { opacity: 0; }
+
+    .loader-gif {
+      width: 35vw; max-width: 700px;
+      border: 3px solid #00ff00;
+      border-radius: 12px;
+      box-shadow: 0 0 25px #00ff00;
+      animation: pulse 1.8s infinite alternate;
+    }
+    @keyframes pulse {
+      from { transform: scale(1); box-shadow: 0 0 25px #00ff00; }
+      to { transform: scale(1.05); box-shadow: 0 0 45px #00ff00; }
+    }
+
+    /* === BACKGROUND GIF === */
+    #bg-gif {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      z-index: -3;
+      opacity: 0.8;
+      background-color: black;
+    }
+
+    /* === BODY === */
+    body {
+      color: #00ff00;
+      font-family: 'Courier New', monospace;
+      margin: 0;
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
+      background: #000;
+    }
+
+    /* === HEADER === */
+    h1 {
+      text-align: center;
+      text-shadow: 0 0 25px #00ff00, 0 0 50px #00ff00;
+      animation: glow 3s ease-in-out infinite;
+      font-size: 2.8em;
+      letter-spacing: 2px;
+      margin-bottom: 10px;
+    }
+    @keyframes glow {
+      0%,100% { text-shadow: 0 0 20px #00ff00; }
+      50% { text-shadow: 0 0 50px #00ff00, 0 0 100px #00ff00; }
+    }
+
+    .header-bar {
+      width: 60%;
+      margin: 10px auto 40px;
+      height: 4px;
+      background: linear-gradient(90deg, #00ff00, #ffff00, #00ff00);
+      background-size: 200%;
+      animation: flow 2.5s linear infinite;
+      border-radius: 10px;
+    }
+    @keyframes flow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    /* === CONTAINER === */
+    .container {
+      max-width: 850px;
+      margin: 20px auto;
+      border: 2px solid #00ff00;
+      padding: 30px;
+      background: rgba(0,0,0,0.9);
+      border-radius: 12px;
+      box-shadow: 0 0 35px #00ff00, inset 0 0 25px rgba(0,255,0,0.15);
+      position: relative;
+      z-index: 2;
+      overflow: hidden;
+    }
+
+    /* === SUCCESS NOTIFICATION === */
+    .success-notification {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 90%;
+      max-width: 500px;
+      background: #000;
+      border: 2px solid #00ff00;
+      z-index: 1001;
+      padding: 20px;
+      text-align: center;
+      animation: glowPulse 2s infinite;
+    }
+
+    .success-notification .title {
+      color: #00ff00;
+      font-size: 24px;
+      margin-bottom: 15px;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      text-shadow: 0 0 10px #00ff00;
+    }
+
+    .success-notification .message {
+      color: #00ff00;
+      font-size: 36px;
+      font-weight: bold;
+      margin: 20px 0;
+      text-shadow: 0 0 15px #00ff00;
+      letter-spacing: 2px;
+    }
+
+    .success-notification .status {
+      font-size: 14px;
+      color: #00ff00;
+      margin-top: 15px;
+      opacity: 0.8;
+    }
+
+    @keyframes glowPulse {
+      0% { box-shadow: 0 0 20px #00ff00; }
+      50% { box-shadow: 0 0 40px #00ff00; }
+      100% { box-shadow: 0 0 20px #00ff00; }
+    }
+
+    /* === POPUP WINDOW === */
+    .popup-window {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 90%;
+      max-width: 600px;
+      background: rgba(0, 20, 0, 0.95);
+      border: 1px solid #00ff00;
+      box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+      z-index: 1000;
+      padding: 20px;
+      border-radius: 4px;
+    }
+
+    .popup-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #00ff00;
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+    }
+
+    .popup-title {
+      color: #00ff00;
+      font-size: 1.2em;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    .popup-close {
+      background: none;
+      border: none;
+      color: #00ff00;
+      cursor: pointer;
+      font-size: 20px;
+      padding: 0 5px;
+    }
+
+    .popup-content {
+      padding: 10px 0;
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 999;
+    }
+
+    .action-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .terminal-button {
+      background: rgba(0, 255, 0, 0.1);
+      border: 1px solid #00ff00;
+      color: #00ff00;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-family: 'Courier New', monospace;
+      font-size: 0.9em;
+      transition: all 0.3s ease;
+    }
+
+    .terminal-button:hover {
+      background: rgba(0, 255, 0, 0.2);
+      box-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+    }
+
+    /* === TABLE OVERLAY === */
+    .overlay-wrapper {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .table-overlay {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      opacity: 0.25;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      border-radius: 12px;
+    }
+
+    /* === INPUTS & BUTTONS === */
+    input, textarea, select, button {
+      width: 100%;
+      margin: 12px 0;
+      padding: 14px;
+      background: rgba(0, 20, 0, 0.9);
+      color: #00ff00;
+      border: 1px solid #00ff00;
+      border-radius: 2px;
+      font-family: 'Courier New', monospace;
+      transition: 0.3s;
+      position: relative;
+      z-index: 2;
+    }
+    input:focus, textarea:focus, select:focus {
+      box-shadow: 0 0 12px rgba(0, 255, 0, 0.5);
+      outline: none;
+      background: rgba(0, 40, 0, 0.9);
+    }
+    button {
+      cursor: pointer;
+      font-weight: bold;
+      text-transform: uppercase;
+      background: rgba(0, 255, 0, 0.15);
+      color: #00ff00;
+      letter-spacing: 2px;
+      border: 1px solid #00ff00;
+      position: relative;
+      overflow: hidden;
+    }
+    button:hover {
+      background: rgba(0, 255, 0, 0.25);
+      box-shadow: 0 0 15px rgba(0, 255, 0, 0.3);
+    }
+    button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 2px;
+      background: #00ff00;
+      animation: buttonScan 2s linear infinite;
+    }
+    @keyframes buttonScan {
+      0% { left: -100%; }
+      100% { left: 100%; }
+    }
+    
+    .status-indicator {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      background: #00ff00;
+      border-radius: 50%;
+      margin-right: 8px;
+      animation: pulse 2s infinite;
+    }
+
+    /* === OUTPUT & FOOTER === */
+    .output {
+      margin-top: 20px;
+      padding: 15px;
+      background: #111;
+      border: 2px solid #00ff00;
+      border-radius: 6px;
+      white-space: pre-wrap;
+      min-height: 100px;
+      overflow-y: auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 40px;
+      font-size: 14px;
+      color: #ffff00;
+      opacity: 0.85;
+    }
+
+    /* === FULLSCREEN ENCRYPT VIDEO === */
+    .encrypt-video {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      object-fit: cover;
+      z-index: 9998;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+    .encrypt-video.active {
+      display: block;
+      opacity: 1;
+    }
+
+    @media (max-width: 768px) {
+      h1 { font-size: 2em; }
+      .container { padding: 20px; }
+      .loader-gif { width: 70vw; }
+    }
+  </style>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+</head>
+
+<body>
+  <!-- LOADER -->
+  <div id="loader">
+    <img src="ht.gif" alt="Loading..." class="loader-gif">
+  </div>
+
+  <!-- NAVIGATION MENU -->
+  <nav class="nav-menu">
+    <div class="nav-container">
+      <a href="#" class="nav-logo">CYBER SECURITY</a>
+      <div class="nav-links">
+        <a href="#text-encryption">Text Encryption</a>
+        <a href="#file-encryption">File Encryption</a>
+        <a href="#algorithms">Algorithms</a>
+        <a href="#disclaimer">Security Info</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- BACKGROUND -->
+  <img id="bg-gif" src="af8fc500776a491855065f2bb1cfa7ca.gif" alt="Background">
+
+  <!-- MATRIX CANVAS -->
+  <canvas id="matrixCanvas"></canvas>
+
+  <h1>CYBER ENCRYPTOR</h1>
+  <div class="header-bar"></div>
+
+  <!-- MAIN PANEL -->
+  <div class="container">
+    <!-- Overlay on table -->
+    <div class="overlay-wrapper">
+      <img src="2.gif" alt="cyber overlay" class="table-overlay">
+    </div>
+
+    <section id="text-encryption">
+      <div class="terminal-header">
+        <span class="status-indicator"></span>
+        <span style="color: #00ff00; font-size: 0.9em;">SYSTEM STATUS: ONLINE</span>
+        <span style="float: right; color: #00ff00; font-size: 0.9em;">USER.AUTH.LEVEL: S2</span>
+      </div>
+      
+      <div class="protocol-header" style="margin: 20px 0; text-align: center;">
+        <h2 style="font-size: 1.8em; letter-spacing: 3px;">TEST PROTOCOL INITIATED_</h2>
+        <div style="font-size: 0.8em; color: #00aa00;">SR-A ENCRYPTION SYSTEM</div>
+      </div>
+
+      <div class="terminal-section">
+        <div class="section-header" style="border-bottom: 1px solid #00ff00; margin-bottom: 15px; padding-bottom: 5px;">
+          <span class="status-indicator"></span>
+          <span>INPUT DATA STREAM</span>
+        </div>
+        <textarea id="text" rows="5" placeholder=">> ENTER TEXT FOR ENCRYPTION_" style="font-family: 'Courier New', monospace;"></textarea>
+      </div>
+
+      <div class="terminal-section" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div>
+          <div class="section-header" style="margin-bottom: 10px;">
+            <span class="status-indicator"></span>
+            <span>ENCRYPTION KEY</span>
+          </div>
+          <input type="password" id="key" placeholder=">> ENTER SECURE KEY_">
+        </div>
+        
+        <div>
+          <div class="section-header" style="margin-bottom: 10px;">
+            <span class="status-indicator"></span>
+            <span>ALGORITHM SELECT</span>
+          </div>
+          <select id="algorithm" style="font-family: 'Courier New', monospace;">
+            <option value="AES">> AES-256 [RECOMMENDED]</option>
+            <option value="DES">> DES [LEGACY]</option>
+            <option value="TripleDES">> TRIPLE-DES [ENHANCED]</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="control-panel" style="margin-top: 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+        <button onclick="generateKey()" style="font-size: 0.9em;">> GENERATE KEY_</button>
+        <button onclick="encryptText()" style="font-size: 0.9em;">> ENCRYPT DATA_</button>
+        <button onclick="decryptText()" style="font-size: 0.9em;">> DECRYPT DATA_</button>
+      </div>
+
+      <div class="process-indicators" style="margin-top: 20px; display: flex; justify-content: center; gap: 15px;">
+        <div class="indicator-box" style="border: 1px solid #00ff00; padding: 5px 10px; font-size: 0.8em;">
+          CORE: READY
+        </div>
+        <div class="indicator-box" style="border: 1px solid #00ff00; padding: 5px 10px; font-size: 0.8em;">
+          SYSTEM: ONLINE
+        </div>
+        <div class="indicator-box" style="border: 1px solid #00ff00; padding: 5px 10px; font-size: 0.8em;">
+          STATUS: ACTIVE
+        </div>
+      </div>
+    </section>
+
+    <hr style="margin:30px 0; border:1px solid #00ff00;">
+
+    <!-- File Encryption Button -->
+    <div class="terminal-section" style="margin-top: 30px; text-align: center;">
+      <button onclick="openFileEncryption()" class="terminal-button">
+        <span class="status-indicator"></span> OPEN FILE ENCRYPTOR
+      </button>
+    </div>
+
+    <!-- File Encryption Popup -->
+    <div id="overlay" class="overlay"></div>
+    <div id="fileEncryptionPopup" class="popup-window">
+      <div class="popup-header">
+        <div class="popup-title">
+          <span class="status-indicator"></span> FILE ENCRYPTION MODULE
+        </div>
+        <button class="popup-close" onclick="closeFileEncryption()">×</button>
+      </div>
+
+      <div class="popup-content">
+        <div class="terminal-section">
+          <div class="section-header" style="margin-bottom: 10px;">
+            <span class="status-indicator"></span>
+            <span>TARGET FILE</span>
+          </div>
+          <input type="file" id="file" style="border: 1px solid #00ff00; padding: 10px;">
+        </div>
+
+        <div class="terminal-section" style="margin-top: 20px;">
+          <div class="section-header" style="margin-bottom: 10px;">
+            <span class="status-indicator"></span>
+            <span>ENCRYPTION KEY</span>
+          </div>
+          <input type="password" id="fileKey" placeholder=">> ENTER SECURE KEY_">
+        </div>
+
+        <div class="process-indicators" style="margin: 20px 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+          <div class="indicator-box" style="border: 1px solid #00ff00; padding: 5px; text-align: center; font-size: 0.8em;">
+            STATUS: <span id="fileStatus">READY</span>
+          </div>
+          <div class="indicator-box" style="border: 1px solid #00ff00; padding: 5px; text-align: center; font-size: 0.8em;">
+            SYSTEM: ACTIVE
+          </div>
+        </div>
+
+        <div class="action-buttons">
+          <button onclick="generateFileKey()" class="terminal-button">GENERATE KEY</button>
+          <button onclick="encryptFile()" class="terminal-button">ENCRYPT</button>
+          <button onclick="decryptFile()" class="terminal-button">DECRYPT</button>
+        </div>
+      </div>
+    </div>    <div class="output" id="output">Result will appear here...</div>
+  </div>
+
+    <section id="algorithms" class="container" style="margin-top: 40px;">
+      <h2>Supported Algorithms</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+        <div class="algo-card">
+          <h3>AES-256</h3>
+          <p>Advanced Encryption Standard with 256-bit key length. The most secure and recommended option for modern encryption.</p>
+        </div>
+        <div class="algo-card">
+          <h3>DES</h3>
+          <p>Data Encryption Standard. A legacy algorithm with 56-bit key length. Included for educational purposes.</p>
+        </div>
+        <div class="algo-card">
+          <h3>Triple DES</h3>
+          <p>Applies DES algorithm three times to each data block. More secure than single DES but slower than AES.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="disclaimer" class="container" style="margin-top: 40px;">
+      <h2>Security Information</h2>
+      <div class="footer">
+        <strong>Disclaimer:</strong> This tool is for educational purposes only. Use local software for real security.
+        <p>For maximum security, we recommend:</p>
+        <ul>
+          <li>Using strong, unique keys</li>
+          <li>Never sharing your encryption keys</li>
+          <li>Keeping your decryption key safe</li>
+          <li>Using AES-256 for sensitive data</li>
+        </ul>
+      </div>
+    </section>
+
+  <!-- Success Notification -->
+  <div id="successNotification" class="success-notification">
+    <div class="title">OPERATION STATUS:</div>
+    <div class="message">SUCCESSFUL</div>
+    <div class="status">DECRYPTION COMPLETE | ACCESS GRANTED</div>
+  </div>
+
+  <!-- FULLSCREEN VIDEO -->
+  <video id="encryptVideo" class="encrypt-video" src="pinterest-video.mp4" muted></video>
+
+  <script>
+    /* === LOADER === */
+    const gifDuration = 6000;
+    window.addEventListener("load", () => {
+      setTimeout(() => {
+        const loader = document.getElementById("loader");
+        loader.classList.add("fadeOut");
+        setTimeout(() => loader.remove(), 800);
+      }, gifDuration);
+    });
+
+    /* === MATRIX RAIN === */
+ /* === MATRIX RAIN — NEON GLOW UPGRADE === */
+const canvas = document.getElementById("matrixCanvas");
+const ctx = canvas.getContext("2d");
+canvas.height = window.innerHeight;
+canvas.width = window.innerWidth;
+
+const chars = "01";
+const fontSize = 16;
+let columns = Math.floor(canvas.width / fontSize);
+const drops = Array(columns).fill(1);
+
+function draw() {
+  // Add slight black overlay to create the trail effect
+  ctx.fillStyle = "rgba(0, 0, 0, 0.08)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.font = fontSize + "px monospace";
+
+  for (let i = 0; i < drops.length; i++) {
+    const text = chars[Math.floor(Math.random() * chars.length)];
+    const x = i * fontSize;
+    const y = drops[i] * fontSize;
+
+    // Brightness increases near bottom
+    const depth = y / canvas.height;
+    const glowIntensity = 10 + depth * 30;
+    const greenValue = Math.floor(100 + depth * 155);
+
+    // Neon gradient color
+    ctx.fillStyle = `rgb(0,${greenValue},0)`;
+    ctx.shadowColor = `rgb(0,255,0)`;
+    ctx.shadowBlur = glowIntensity;
+
+    // Flicker effect for realism
+    const flicker = 0.7 + Math.random() * 0.3;
+    ctx.globalAlpha = flicker;
+
+    ctx.fillText(text, x, y);
+
+    // Reset drop randomly
+    if (y > canvas.height && Math.random() > 0.975) drops[i] = 0;
+    drops[i]++;
+  }
+
+  ctx.globalAlpha = 1;
+  ctx.shadowBlur = 0;
+}
+
+// Run draw loop
+setInterval(draw, 35);
+
+// Responsive resize
+window.addEventListener("resize", () => {
+  canvas.height = window.innerHeight;
+  canvas.width = window.innerWidth;
+  columns = Math.floor(canvas.width / fontSize);
+  drops.length = columns;
+  drops.fill(1);
+});
+
+// Canvas positioning
+canvas.style.position = "fixed";
+canvas.style.top = "0";
+canvas.style.left = "0";
+canvas.style.zIndex = "-2";
+canvas.style.opacity = "0.6";
+
+
+    /* === ENCRYPT VIDEO === */
+    function playEncryptVideo() {
+      const video = document.getElementById("encryptVideo");
+      video.currentTime = 0;
+      video.play();
+      video.classList.add("active");
+      setTimeout(() => {
+        video.pause();
+        video.classList.remove("active");
+      }, 4000);
+    }
+
+    /* === ENCRYPTION === */
+    function generateKey() {
+      const key = CryptoJS.lib.WordArray.random(256 / 8).toString();
+      document.getElementById('key').value = key;
+    }
+
+    function generateFileKey() {
+      const key = CryptoJS.lib.WordArray.random(256 / 8).toString();
+      document.getElementById('fileKey').value = key;
+    }
+
+    function encryptText() {
+      const text = document.getElementById('text').value;
+      const key = document.getElementById('key').value;
+      const algo = document.getElementById('algorithm').value;
+      if (!text || !key) return alert('Please enter text and key.');
+      let encrypted;
+      if (algo === 'AES') encrypted = CryptoJS.AES.encrypt(text, key).toString();
+      else if (algo === 'DES') encrypted = CryptoJS.DES.encrypt(text, key).toString();
+      else encrypted = CryptoJS.TripleDES.encrypt(text, key).toString();
+      document.getElementById('output').textContent = encrypted;
+      playEncryptVideo();
+    }
+
+    function showSuccessNotification() {
+      const notification = document.getElementById('successNotification');
+      notification.style.display = 'block';
+      setTimeout(() => {
+        notification.style.display = 'none';
+      }, 3500); // Will show for 3.5 seconds
+    }
+
+    function decryptText() {
+      const text = document.getElementById('text').value;
+      const key = document.getElementById('key').value;
+      const algo = document.getElementById('algorithm').value;
+      if (!text || !key) return alert('Please enter text and key.');
+      try {
+        let decrypted;
+        if (algo === 'AES') decrypted = CryptoJS.AES.decrypt(text, key).toString(CryptoJS.enc.Utf8);
+        else if (algo === 'DES') decrypted = CryptoJS.DES.decrypt(text, key).toString(CryptoJS.enc.Utf8);
+        else decrypted = CryptoJS.TripleDES.decrypt(text, key).toString(CryptoJS.enc.Utf8);
+        
+        if (decrypted) {
+          document.getElementById('output').textContent = decrypted;
+          showSuccessNotification();
+        } else {
+          document.getElementById('output').textContent = 'Error: Wrong key or text.';
+        }
+      } catch {
+        document.getElementById('output').textContent = 'Error: Could not decrypt.';
+      }
+    }
+
+    function encryptFile() {
+      const fileInput = document.getElementById('file');
+      const key = document.getElementById('fileKey').value;
+      if (!fileInput.files[0] || !key) return alert('Select a file and enter a key.');
+      const file = fileInput.files[0];
+      const reader = new FileReader();
+      reader.onload = e => {
+        const encrypted = CryptoJS.AES.encrypt(e.target.result, key).toString();
+        const blob = new Blob([encrypted], { type: 'text/plain' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = file.name + '.encrypted';
+        a.click();
+        document.getElementById('fileStatus').textContent = 'Status: File encrypted successfully!';
+        playEncryptVideo();
+      };
+      reader.readAsText(file);
+    }
+
+    function decryptFile() {
+      const fileInput = document.getElementById('file');
+      const key = document.getElementById('fileKey').value;
+      if (!fileInput.files[0] || !key) return alert('Select a file and enter a key.');
+      const file = fileInput.files[0];
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const decrypted = CryptoJS.AES.decrypt(e.target.result, key).toString(CryptoJS.enc.Utf8);
+          if (!decrypted) throw new Error('Wrong key');
+          const blob = new Blob([decrypted], { type: 'text/plain' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = file.name.replace('.encrypted', '');
+          a.click();
+          document.getElementById('fileStatus').textContent = 'Status: DECRYPTION COMPLETE';
+          showSuccessNotification();
+          closeFileEncryption();
+        } catch {
+          document.getElementById('fileStatus').textContent = 'Error: Could not decrypt file.';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /* === File Encryption Popup Functions === */
+    function openFileEncryption() {
+      document.getElementById('overlay').style.display = 'block';
+      document.getElementById('fileEncryptionPopup').style.display = 'block';
+    }
+
+    function closeFileEncryption() {
+      document.getElementById('overlay').style.display = 'none';
+      document.getElementById('fileEncryptionPopup').style.display = 'none';
+    }
+
+    // Close popup when clicking outside
+    document.addEventListener('click', function(event) {
+      const popup = document.getElementById('fileEncryptionPopup');
+      const overlay = document.getElementById('overlay');
+      if (event.target === overlay) {
+        closeFileEncryption();
+      }
+    });
+  </script>
+</body>
+</html>
